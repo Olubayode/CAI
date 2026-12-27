@@ -1,0 +1,181 @@
+entity,field,type,required,units_or_allowed_values,definition,provenance_or_validation
+subject,participant_id,string,yes,pseudonymous stable identifier,Research participant key shared across approved sessions,Identify directly only in a separate access-controlled reidentification file
+subject,cohort,string,yes,CAI|healthy_comparison|ankle_sprain_coper|unassigned,Study enrollment group,Clinician-assessed eligibility and indexed protocol version
+subject,index_side,string,conditional,left|right|bilateral,Side assigned for the planned analysis,Record bilateral status separately from any prespecified side selection
+subject,screening_reference_id,string,conditional,approved screening dataset key,Reference to eligibility and patient-reported information,Restricted clinical study record with dates and instrument version
+subject,age_years,number,conditional,years,Age at enrollment when approved for collection,Use age bands in shared exports when required by consent or policy
+session,session_id,string,yes,unique identifier,Acquisition session identifier,Primary key
+session,participant_id,string,yes,subject.participant_id,Participant recorded in this session,Foreign key
+session,protocol_version,string,yes,versioned ID,Acquisition and analysis protocol version,Include study arm and consent-approved conditions in controlled protocol metadata
+session,visit_phase,string,yes,baseline|retest|training|post|retention,Visit category,Prespecified schedule
+session,condition_id,string,yes,versioned condition key,Walking or running condition used for consistent grouping,Immutable link to surface footwear speed and grade definitions
+session,task,string,yes,walk|run|static_calibration,Movement task,Operator log
+session,surface,string,yes,treadmill|overground,Surface type for movement and spatial calculations,Operator log
+session,speed_m_s,number,conditional,m/s,Treadmill belt speed or measured overground speed,Save measurement source and actual speed when available
+session,grade_pct,number,conditional,percent incline,Measured or configured surface grade,Operator log
+session,footwear_code,string,conditional,approved configuration code,Footwear condition affecting foot visibility and measurement,Record barefoot or standardized shoe and any braces or orthoses as permitted
+session,visit_offset_days,number,conditional,days,Elapsed time from registered baseline,Use study-relative timing in analysis exports
+trial,trial_id,string,yes,unique ID,Stable identifier for one bout,Parent for recordings from all sensors
+trial,session_id,string,yes,session.session_id,Parent visit,Foreign key
+trial,condition_id,string,yes,versioned capture condition,Actual walking setup,Resolve to frozen protocol metadata
+trial,trial_stage,enum,yes,baseline|repeat_baseline|cue|uncued_post|retention|calibration,Purpose of this bout,Record order in the visit
+trial,trial_order,integer,yes,0 or greater,Order of this bout in its session,Unique within session
+trial,cue_protocol_id,string,conditional,approved protocol ID,Version of clinician-directed cue used during the bout,Required for cue trials
+trial,notes_code,string,conditional,controlled study codes,Rails symptoms stop and other conditions,Use restricted free text only if approved
+profile,profile_id,string,yes,immutable versioned ID,Camera and processing configuration for release,New review after material changes
+profile,task_surface,string,yes,registered task and surface,Movement domain supported by this profile,Match treatment and assessment conditions
+profile,camera_configuration,string,yes,versioned camera or view configuration,Number and placement of cameras plus device constraints,Define view and zoom or lens policy
+profile,condition_constraints,string,yes,registered protocol envelope,Speed grade and footwear policies,Reject mismatches for comparisons
+profile,quality_rule_set_id,string,yes,versioned rule set,Quality rules for this processing and capture setup,Record supported tolerances and gates
+profile,pipeline_revision,string,yes,commit or immutable build ID,Required analysis engine version,Pair with model and filter versions
+recording,recording_id,string,yes,unique identifier,Camera or reference recording identifier,Primary key
+recording,session_id,string,yes,session.session_id,Session for the recording,Foreign key
+recording,trial_id,string,yes,unique trial identifier,Shared key for synchronized files from one trial,Use consistent key across cameras and lab modalities
+recording,source_type,string,yes,video|marker_mocap|force|pressure|emg,Acquisition modality,Explicitly distinguish optical estimates from instrument readings
+recording,device_id,string,yes,device configuration ID,Identifies camera or reference acquisition device,Versioned device log
+recording,view_label,string,conditional,side|front|rear|oblique|other,Camera view within shared trial,Record physical placement in calibration record
+recording,media_uri,string,conditional,access-controlled URI,Location of raw acquisition,Restrict identifiable video to approved storage
+recording,capture_rate_hz,number,yes,Hz,Nominal device capture frequency,Use actual frame timestamps for timing
+recording,calibration_id,string,conditional,immutable calibration key,Camera intrinsics distortion extrinsics and volume alignment record,Include calibration residuals and capture configuration
+recording,sync_profile_id,string,conditional,immutable synchronization key,Mapping to shared clock and drift diagnostics,Include reference trigger alignment and residual offsets
+recording,condition_id,string,yes,versioned condition key,Actual recording condition,Should resolve to condition metadata for the trial
+recording,sha256,string,conditional,64 lower-case hex characters,Hash of committed original file,Required before reproducible analysis
+recording,recording_status,enum,yes,imported|accepted|incomplete|rejected,State of media asset,Required for usable and incomplete captures
+recording,rotation_deg,integer,conditional,0|90|180|270,Clockwise rotation applied from source to decoded image,Log preview mirroring separately
+recording,width_px,integer,conditional,px,Decoded width of video sample,Required for video
+recording,height_px,integer,conditional,px,Decoded height of video sample,Required for video
+recording,lens_mode,string,conditional,versioned optics setting,Lens and crop or zoom mode,Link to calibration validity when used
+camera_calibration,calibration_id,string,yes,immutable versioned ID,Geometry applicable to one camera capture mode,Record invalidation on movement
+camera_calibration,device_id,string,yes,device ID,Calibrated camera and optics mode,Must match recording
+camera_calibration,intrinsics_uri,string,yes,controlled artifact URI,Focal lengths principal point and distortion coefficients,Record algorithm and fitting inputs
+camera_calibration,extrinsics_uri,string,conditional,controlled artifact URI,Camera pose in shared coordinates,Required for calibrated 3D
+camera_calibration,validation_rmse_px,number,conditional,px,Independent reprojection residual summary,Use the registered calibration acceptance rule
+sync_profile,sync_profile_id,string,yes,immutable versioned ID,Time transform for the recording into the trial clock,Join by recording and interval
+sync_profile,transform_method,string,yes,registered method,Hardware sync or event alignment and fit design,Save original time units and stimulus provenance
+sync_profile,clock_mapping_uri,string,yes,controlled artifact URI,Transform parameters and validity bounds,Resolve to device clock and common time origin
+sync_profile,validation_residual_ms,number,conditional,ms,Measured residual after alignment,Record drift and minimum acceptance separately
+frame,frame_index,integer,yes,zero-based frame index,Original frame order in a recording,Unique within recording and preserve dropped frame gaps
+frame,recording_id,string,yes,recording.recording_id,Recording for this frame,Foreign key
+frame,device_timestamp_ns,integer,yes,ns in device clock,Observed or decoded timestamp before alignment,Retain original clock and timestamp source metadata
+frame,trial_timestamp_ns,integer,conditional,ns since trial origin,Timestamp mapped to synchronized trial clock,Required for cross-view triangulation or reference matching
+frame,frame_status,string,yes,observed|dropped|invalid,Whether a usable image exists,Do not turn dropped frames into inferred observations
+frame,timestamp_source,enum,yes,container_pts|native_clock|instrument_clock|derived_unverified,Provenance of timestamp,Unverified timing is ineligible for event outputs
+model_run,model_run_id,string,yes,unique identifier,Vision pipeline execution identifier,Primary key for all model output
+model_run,trial_id,string,yes,shared trial identifier,Trial processed by this execution,Join to same input footage for fair benchmark
+model_run,model_id,string,yes,model name and release,Exact pretrained or fine-tuned pose checkpoint,Include checksum weights and model card in versioned registry
+model_run,pose_schema_id,string,yes,versioned keypoint schema,Landmark set and definitions used by this run,Implement a declared mapping for cross-model comparisons
+model_run,pipeline_revision,string,yes,commit hash or immutable build ID,Software version used for inference and derived outputs,Pin dependencies and record preprocessing event and filter settings
+model_run,profile_id,string,yes,versioned capture and processing profile,Camera and analysis profile evaluated,Require new review if a materially changed profile is introduced
+model_run,execution_mode,string,yes,offline|causal_replay|live,Runtime mode of algorithm,Offline filters and causal estimates have separate validation results
+model_run,hardware_config_id,string,yes,versioned hardware configuration,CPU GPU runtime and resolution profile,Report end-to-end latency and throughput for target hardware
+model_run,weight_sha256,string,yes,64 lower-case hex characters,Hash of model weight bytes,Verify artifact on load
+model_run,source_checkpoint_uri,string,yes,approved URI,Pinned upstream checkpoint source,Keep detector provenance in run manifest
+model_run,run_status,enum,yes,queued|running|succeeded|failed|cancelled|interrupted,Durable state of a logical job,Retain attempt trace for retries
+model_run,artifact_manifest_id,string,conditional,versioned manifest key,Validated inventory of produced artifacts,Required for succeeded run
+keypoint,observation_id,string,yes,unique identifier,Keypoint observation or reconstruction row identifier,Links corresponding per-view observations or reconstructed points via lineage
+keypoint,model_run_id,string,yes,model_run.model_run_id,Processing run for this row,Foreign key
+keypoint,recording_id,string,conditional,recording.recording_id,Source recording for single-view observation,Reconstructed points instead use trial_id and contributing observation IDs
+keypoint,frame_index,integer,conditional,frame.frame_index,Source frame for per-view detections,Use frame foreign key with recording_id
+keypoint,trial_id,string,yes,shared trial identifier,Synchronized trial for this estimate,Required for all reconstruction joins
+keypoint,trial_timestamp_ns,integer,conditional,ns since trial origin,Aligned time for this estimate,Required for shared-frame reconstruction
+keypoint,landmark_id,string,yes,versioned landmark ID,Anatomical label or named proxy in the model schema,Use explicit names and never treat a foot index as a malleolus
+keypoint,coordinate_space,string,yes,image_px|image_normalized|model_relative_3d|calibrated_lab_3d,Coordinate system for spatial components,Model-relative coordinates remain distinct from lab-frame triangulation
+keypoint,coordinate_frame_id,string,yes,versioned coordinate system key,Origin axes handedness and units for this row,Must resolve to image camera model or lab transform metadata
+keypoint,x,number,conditional,px|normalized|model unit|m,First coordinate component,Null when observation is invalid
+keypoint,y,number,conditional,px|normalized|model unit|m,Second coordinate component,Null when observation is invalid
+keypoint,z,number,conditional,model unit|m,Third coordinate component,Null for image-space data and invalid 3D points
+keypoint,confidence,number,conditional,model-defined scale,Detector score or reconstruction reliability indicator,Log definition in model schema and calibrate independently of raw score
+keypoint,source_observation_ids,array[string],conditional,observation_id values,Input rows contributing to multi-view reconstruction,Required for calibrated triangulated rows
+keypoint,reprojection_rmse_px,number,conditional,px,Residual between reconstructed projection and accepted 2D observations,Report with accepted view count and geometry quality
+keypoint,observation_status,string,yes,observed|triangulated|interpolated|missing|rejected,State of the point,Missing or rejected coordinates remain null and interpolation is flagged
+keypoint,track_id,string,conditional,per-trial track key,Tracked subject associated with point,Flag identity ambiguity and never switch silently
+keypoint,native_landmark_label,string,conditional,model ontology key,Original model label before mapping,Required for raw model outputs
+keypoint,crop_transform_id,string,conditional,versioned image mapping key,Original-to-model coordinate transform,Required if frame cropped or resized
+keypoint,contributing_views,integer,conditional,count,Number of accepted camera views,At least two for calibrated triangulation
+gait_event,event_id,string,yes,unique identifier,Walking or running event identifier,Primary key
+gait_event,trial_id,string,yes,shared trial identifier,Trial associated with event,Join to synchronized recordings
+gait_event,side,string,yes,left|right,Limb associated with event,Check lateral labels against reference
+gait_event,event_type,string,yes,initial_contact|toe_off,Event determined by protocol,Prespecify event definition for both camera estimates and force references
+gait_event,event_time_ns,integer,conditional,ns since trial origin,Estimated or observed event timing,Null if withheld or missing
+gait_event,detector_id,string,yes,versioned method key,Event detection algorithm or reference force definition,Record threshold signal and filter settings in method configuration
+gait_event,model_run_id,string,conditional,model_run.model_run_id,Generating pipeline run for camera event,Reference events may use an instrument processing configuration instead
+gait_event,event_status,string,yes,valid|uncertain|missing|rejected,Quality classification of the event,Unsuitable events do not start or end released strides
+stride,stride_id,string,yes,unique identifier,Limb-specific gait cycle,Primary key
+stride,trial_id,string,yes,shared trial identifier,Trial associated with stride,Preserve clustering in validation analyses
+stride,side,string,yes,left|right,Limb of the stride,Same side as both initial contacts
+stride,start_ic_id,string,conditional,gait_event.event_id,Initial contact beginning this stride,Require valid event for released stride
+stride,toe_off_id,string,conditional,gait_event.event_id,Toe off during this stride,Require valid event for stance and swing features
+stride,next_ic_id,string,conditional,gait_event.event_id,Next ipsilateral initial contact ending the stride,Require ordered valid events for duration
+stride,stride_status,string,yes,valid|partial|missing|rejected,Quality status of cycle,Flag missing event or excluded cycle separately from observed asymmetry
+stride,missing_reason_code,string,conditional,controlled QC reason,Reason the stride or phase is unavailable,Required for missing or rejected state
+metric_definition,metric_id,string,yes,immutable versioned ID,Definition of the measured quantity,Separate anatomical constructs and proxies
+metric_definition,construct,string,yes,registered biomechanical concept,Moving segment relative to reference and plane,Explicit landmark ontology
+metric_definition,measurement_rule,string,yes,versioned algorithm,Formula axes signs and neutral convention,Record rotation sequence for anatomical measures
+metric_definition,event_window,string,yes,registered event and interval,Gait phase or aggregation window,Record gait cycle versus stance percentages
+metric_definition,unit,string,yes,registered unit,Units for values and uncertainty,Check display and export consistency
+metric_definition,reference_method_id,string,conditional,versioned matching method,Lab or cohort definition authorized for comparison,Require compatibility checks
+metric_result,result_id,string,yes,unique identifier,Measurement result row,Primary key
+metric_result,metric_id,string,yes,versioned metric definition key,Specifies side phase formula sign and units,Validate against a named profile and reference method
+metric_result,trial_id,string,yes,shared trial identifier,Trial contributing to the result,Required even for trial-level aggregate
+metric_result,stride_id,string,conditional,stride.stride_id,Stride for per-cycle result,Null for trial-level summaries
+metric_result,side,string,yes,left|right|bilateral|none,Side associated with result,Metric definition controls allowed sides
+metric_result,representation,string,yes,image_2d_proxy|world_3d_proxy|anatomical_3d_angle|spatiotemporal|instrument_measurement,Kind of quantity computed,Require declared segment frames for anatomical angles and keep proxies separate
+metric_result,gait_phase_pct,number,conditional,0 to 100 percent,Normalized gait cycle sample location,Preserve event-locked scalar and waveform distinction
+metric_result,value,number,conditional,see metric definition,Numerical measurement,Null when unavailable or withheld
+metric_result,unit,string,yes,deg|s|ms|percent|percentage_point|m|m_s|steps_min|other_registered_unit,Reporting unit,Must match metric definition and reference
+metric_result,model_run_id,string,conditional,model_run.model_run_id,Processing run producing the result,Required for vision output and optional for separately registered instrumentation
+metric_result,profile_id,string,yes,versioned capture and processing profile,Defines task surface speed footwear camera geometry and model filter settings for release,Compare release status per metric and profile
+metric_result,result_status,string,yes,valid|low_confidence|missing|rejected|withheld,Availability of result,Raw research values remain separate from report and cue eligibility
+metric_result,release_state,string,yes,research_only|validated_report|validated_supervised_cue|disabled,Approved use of metric for this profile and build,Lookup immutable release rule for metric_id and profile_id
+metric_result,reference_id,string,conditional,reference.reference_id,Contextual population or matched lab reference used in report,No reference band unless profile and measurement definitions align
+metric_result,reason_code,string,conditional,controlled QC or release reason,Reason for missing or withheld output,Require for suppressed metrics
+metric_result,aggregation,enum,yes,event_sample|stride_window_mean|stride_peak|trial_summary|normalized_waveform|other_registered,Scope of reported value,Must match metric definition
+metric_result,uncertainty_value,number,conditional,metric units,Quantified uncertainty or precision when defined,Store method and confidence level in profile
+metric_result,eligible_stride_count,integer,conditional,strides,Accepted strides for this summary,Compare against attempted denominator
+metric_result,attempted_stride_count,integer,conditional,strides,Attempted strides in the declared analysis range,Retain exclusions and reason codes
+reference,reference_id,string,yes,unique versioned reference key,Reference record identifier,Primary key
+reference,reference_type,string,yes,lab_instrument|published_cohort|local_control|personal_baseline,Role and origin of reference,Published descriptive values and personal cue targets have different roles
+reference,metric_id,string,yes,versioned metric definition key,Metric described by this reference,Match landmark and rotation definitions before combining
+reference,provenance,string,yes,DOI|URI|dataset ID|protocol key,Reference version citation or dataset location,Record figure table cycle phase and extraction version as applicable
+reference,condition_id,string,yes,versioned condition key,Task surface speed footwear and processing context,Keep age population and relevant strata in cohort description
+reference,participant_count,integer,conditional,number of people,Independent cohort units used for summary,Do not count strides as independent participants
+reference,statistic,string,conditional,mean|SD|median|p05|p95|other_registered_statistic,Summary statistic or interval meaning,Percentiles and prediction bands are not confidence intervals for a mean
+reference,value,number,conditional,metric units,Published or locally estimated scalar for this statistic,Store one row per statistic in a linked reference-values table when needed
+qc,assessment_id,string,yes,unique identifier,Quality record identifier,Primary key
+qc,entity_type,string,yes,trial|frame|keypoint|gait_event|stride|metric_result|cue,Entity to which this assessment applies,Enforce compatible target key
+qc,target_id,string,yes,registered entity key,Assessed entity,Potentially multiple independent QC assessments per entity
+qc,check_id,string,yes,versioned check definition,Calibration drift occlusion side swap frame drop or other QC check,Prespecify thresholds and rationale in validation configuration
+qc,outcome,string,yes,pass|warn|fail|unavailable,QC outcome,Unavailable required QC can withhold outputs and cues
+qc,observed_value,number,conditional,check-defined units,Observed QC statistic,Keep residual threshold and units in source configuration
+qc,reason_code,string,conditional,controlled QC reason,Reason for warning failure or unavailability,Preserve failure denominators by group
+trial_comparison,comparison_id,string,yes,unique identifier,Paired model and lab comparison,Primary key
+trial_comparison,camera_result_id,string,yes,metric_result.result_id,Vision measurement,Must match modality condition phase side and metric definition
+trial_comparison,reference_result_id,string,yes,metric_result.result_id,Corresponding synchronized laboratory measure,Keep alignment diagnostics and reported reference uncertainty
+trial_comparison,match_status,string,yes,paired|unmatched|excluded,Pair eligibility,Include unmatched and excluded denominators
+trial_comparison,signed_error,number,conditional,metric units,Camera value minus reference value,Compute only for actual comparable pairs
+trial_comparison,time_offset_ms,number,conditional,ms,Residual synchronization or matching difference,Reject invalid matches using prespecified alignment rules
+session_comparison,comparison_id,string,yes,unique ID,Baseline to repeat or follow-up comparison,Separate from paired lab agreement
+session_comparison,baseline_result_id,string,yes,metric_result.result_id,Baseline measurement summary,Match metric side and profile
+session_comparison,repeat_result_id,string,yes,metric_result.result_id,Cue or follow-up measurement summary,Match task and acquisition conditions
+session_comparison,change_value,number,conditional,metric units,Repeat minus baseline if comparable,Missing when conditions are incompatible
+session_comparison,change_status,enum,yes,changed|within_noise_band|indeterminate|unmatched,Interpretation of observed change,Derive from predeclared quality and uncertainty rules
+session_comparison,reason_code,string,conditional,controlled reason code,Reason change cannot be interpreted,Capture coverage or mismatch reasons
+release_rule,release_rule_id,string,yes,immutable versioned ID,Approval record for a metric under a profile,Unique for metric profile and registry revision
+release_rule,metric_id,string,yes,metric_definition.metric_id,Metric whose use is authorized,Foreign key
+release_rule,profile_id,string,yes,profile.profile_id,Capture and processing profile authorized,Foreign key
+release_rule,release_state,enum,yes,research_only|validated_report|validated_supervised_cue|disabled,Intended use allowed by validation evidence,Default research only
+release_rule,evidence_reference,string,yes,study run or decision ID,Evidence that supports this release,Record decision owner and effective date in approved decision record
+clinician_decision,decision_id,string,yes,unique ID,Clinician review action,Append-only record
+clinician_decision,comparison_id,string,yes,session_comparison.comparison_id,Evidence available at review,Save report revision used
+clinician_decision,clinician_id,string,yes,authorized pseudonymous ID,Reviewer in supervised workflow,Restrict to approved study or clinic roles
+clinician_decision,action,enum,yes,keep|adjust|replace|defer,Clinician action after review,Store rationale with controlled access
+clinician_decision,decided_at,datetime,yes,UTC timestamp,Time clinician recorded decision,Separate display date from event clocks
+cue,cue_id,string,yes,unique identifier,Personalized feedback decision or delivery attempt,Primary key
+cue,trial_id,string,yes,shared trial identifier,Trial in which a cue was evaluated,Join to device timestamps and motion estimates
+cue,metric_result_id,string,conditional,metric_result.result_id,Result supporting this cue decision,Required whenever a cue is delivered
+cue,target_protocol_id,string,yes,versioned clinician-approved target configuration,Baseline direction band minimum change and feedback logic used,Must resolve to supervised clinician-approved setting with eligible profile
+cue,template_id,string,conditional,approved cue library ID,Cue wording or sound identifier,Use locked cue library and record template version
+cue,decision_time_ns,integer,yes,ns since trial origin,Time feedback logic produced decision,Use same or mapped clock as contributing events
+cue,delivery_time_ns,integer,conditional,ns since trial origin,Timestamp of audible or visual delivery,Estimate or measure cue-to-display latency independently of model inference
+cue,cue_status,string,yes,delivered|suppressed|expired|cancelled|error,Result of the cue decision,Store suppressed decisions for safety checks and interpretability
+cue,suppression_reason,string,conditional,quality|uncertainty|stale_data|symptoms|clinician_pause|cooldown|disabled_profile|other,Reason cue was unavailable,Required for suppression and cancellation states

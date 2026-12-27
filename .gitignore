@@ -221,3 +221,58 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CAI study data and locally generated recording artifacts
+private/
+raw/
+outputs/
+/recordings/
+/derived/
+/exports/
+/data/*
+!/data/README.md
+*.cai-recording.json
+.cai-ingest-*.tmp
+
+# Camera media, laboratory exports, local references and backups
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[mM]4[vV]
+*.[aA][vV][iI]
+*.[mM][kK][vV]
+*.[wW][eE][bB][mM]
+*.[mM][tT][sS]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[pP][nN][gG]
+*.[hH][eE][iI][cC]
+*.[wW][eE][bB][pP]
+*.[cC]3[dD]
+*.[cC][sS][vV]
+*.[tT][sS][vV]
+*.[xX][lL][sS]
+*.[xX][lL][sS][xX]
+*.[mM][aA][tT]
+*.[pP][aA][rR][qQ][uU][eE][tT]
+*.[dD][oO][cC][xX]
+*.[pP][dD][fF]
+*.[zZ][iI][pP]
+*.7[zZ]
+*.[tT][aA][rR]
+*.[gG][zZ]
+
+# Local model artifacts and credentials
+weights/
+*.[pP][tT]
+*.[pP][tT][hH]
+*.[oO][nN][nN][xX]
+*.[sS][aA][fF][eE][tT][eE][nN][sS][oO][rR][sS]
+.env.*
+*.[pP][eE][mM]
+*.[kK][eE][yY]
+*.[pP]12
+id_rsa
+id_ed25519
+
+# Approved documentation of historical field definitions
+!/data/historical-data-dictionary.csv

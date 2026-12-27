@@ -1,0 +1,1 @@
+Read AGENTS.md and docs. Inspect the repository and preserve existing LICENSE. Run synthetic tests; report results. Implement M1 only: timestamp-preserving video ingestion and versioned manifest with synthetic tests. Do not implement clinical feedback or download participant data. Open a reviewable PR and document dependencies and remaining blockers.

@@ -1,0 +1,3 @@
+# Project Context
+
+Goal: measure clinically relevant gait changes and individual cue responses in adults with CAI. Current Texas State lab uses one anterior shoe cluster, lateral shank cluster, thigh and pelvis clusters; shoe is tracked as rigid segment, not independent calcaneus. Reference Vicon 11 cameras, Bertec split-belt treadmill and MotionMonitor. Earlier Virginia rearfoot/forefoot protocol is historical evidence only. Initial outcome is shoe-tracked foot relative to shank inversion at initial contact. Offline first, then validation, clinician pilot, live feedback only after gates. No CAI classification or diagnosis.

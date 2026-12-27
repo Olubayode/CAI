@@ -1,0 +1,3 @@
+# Lab Protocol
+
+User-confirmed current physical setup: single anterior shoe cluster, no independent rearfoot/forefoot tracking. Standard lab shoes; level treadmill; proposed 1.34 m/s, 5 min familiarization, 1 min recording and 10 consecutive strides based on historical protocol, confirm current practice. Keep baseline/cue speed and footwear identical. Vicon/Bertec synchronized through MotionMonitor per protocol record. Obtain deidentified continuous force, angles, timestamps, event labels, rates and units. Confirm anatomical calibration, axes, sequence, sign, force filtering/persistence, threshold and side assignment. Moticon optional independent sync. Eligibility and exclusions require advisor/IRB approval; historical IAC criteria are not final enrollment rules.
