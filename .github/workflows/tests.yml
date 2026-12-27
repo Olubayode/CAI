@@ -1,0 +1,22 @@
+name: Synthetic tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/check_public_tree.py
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.9'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: ffmpeg -version && ffprobe -version
+      - run: uv sync --locked --extra test --python 3.11
+      - run: uv run --locked --extra test --python 3.11 python -m pytest

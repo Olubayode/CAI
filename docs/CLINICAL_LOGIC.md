@@ -1,0 +1,3 @@
+# Clinical Logic
+
+Clinician selects side, metric, target, cue and task; system computes baseline and cue comparison automatically. Delta = repeat minus baseline, conditions must match. Distinguish change from noise using validated repeatability and uncertainty; if missing or unvalidated report research-only/indeterminate. Example synthetic +9.2 to +4.8 degrees = -4.4; not proof of benefit. Release registry per metric/profile/model/view/event/filter version. States research_only, validated_report, validated_supervised_cue, disabled. Live cue requires clinician arming, stop, expiry, stale-data suppression, latency and safety testing. No autonomous diagnosis or treatment.

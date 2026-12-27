@@ -1,0 +1,10 @@
+{
+  "status": "research_only",
+  "force_ic_threshold_n": 20,
+  "force_threshold_status": "provisional",
+  "inversion_positive": true,
+  "rotation_sequence": null,
+  "calibration_method": null,
+  "camera_fps_nominal": 60,
+  "release_enabled": false
+}

@@ -1,0 +1,3 @@
+# Testing Strategy
+
+Unit: signed angles, mirrored axes, proper rotations, invalid/degenerate geometry, threshold crossing, gaps, units. Integration: synthetic timestamped video, model adapter mock, calibration and triangulation with known points, dropped frames, side swaps, missing feet, reference import, deterministic report. CI uses no private data or GPU. Model integration tests separately pinned; report actual device and versions. Validation tests are scientific experiments, not substitutes for unit tests. Require no silent imputation, no unvalidated clinical output, reproducible config and hashes.

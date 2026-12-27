@@ -1,0 +1,3 @@
+# Validation Protocol
+
+Collect both views and Vicon/Bertec on same strides, baseline repeats and clinician-selected cue bouts. Development/holdout split by participant; freeze view, filters, thresholds, model before holdout. Compare angle at lab IC (angle-only) and phone IC (end-to-end). Report bias, MAE/RMSE, limits of agreement with repeated-stride-aware uncertainty, timing errors, missed/extra events, coverage, repeatability and within-person change agreement. Report failures and attempted strides. Test marker-free appearance and footwear separately; white straps may leak visual cues. Prespecify clinically actionable change and error budget with advisor, not from historical group effects. No sample size or numeric release threshold finalized.

@@ -1,0 +1,3 @@
+# Model Selection
+
+RTMPose-m WholeBody 133-point 2D first; RTMW3D candidate for inferred 3D; MediaPipe baseline; RTMPose-l challenger. Verify actual checkpoint availability, licenses, preprocessing, coordinate semantics and hardware requirements before integration. MotionBERT/mesh models exploratory; standard 17 points lack detailed feet. Adapter outputs native and canonical names, side, confidence, missingness, frame timestamp, representation and provenance. No fake depth or missing toe substitution. Consider shoe contour/landmarks or mesh if observability fails. MMPose: https://github.com/open-mmlab/mmpose.
